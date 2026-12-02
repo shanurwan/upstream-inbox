@@ -55,7 +55,7 @@ def triage(t, now=None):
     if t.kind == "pr" and t.author == ME and t.failing:
         cla = [c for c in t.failing if CLA.search(c)]
         if cla:
-            return "high", f"sign the CLA ({cla[0]})", None
+            return "high", f"sign the CLA ({cla[0].split(' (')[0]})", None
         mine_to_fix = [c for c in t.failing if not NOT_YOURS.search(c)]
         if mine_to_fix:
             return "medium", "CI failing: " + ", ".join(mine_to_fix[:3]) + (" ..." if len(mine_to_fix) > 3 else ""), None
