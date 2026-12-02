@@ -75,7 +75,7 @@ __typename
   comments(last:100){nodes{author{login __typename} authorAssociation createdAt body}}
   reviews(last:50){nodes{author{login __typename} authorAssociation state submittedAt body}}
   reviewThreads(last:50){nodes{comments(last:20){nodes{author{login __typename} authorAssociation createdAt body}}}}
-  commits(last:1){nodes{commit{statusCheckRollup{state contexts(first:60){nodes{__typename ... on CheckRun{name conclusion} ... on StatusContext{context state}}}}}}}}}}}"""
+  commits(last:1){nodes{commit{statusCheckRollup{state contexts(first:60){nodes{__typename ... on CheckRun{name conclusion title} ... on StatusContext{context state description}}}}}}}}}}}"""
 
 DISC_Q = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){discussion(number:$n){
 title url closed createdAt body author{login __typename} authorAssociation
@@ -114,7 +114,8 @@ def fetch(url):
             for c in (roll or {}).get("contexts", {}).get("nodes", []):
                 name = c.get("name") or c.get("context")
                 if (c.get("conclusion") or c.get("state")) in ("FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED"):
-                    t.failing.append(name)
+                    why = c.get("description") or c.get("title")
+                    t.failing.append(f"{name} ({why})" if why else name)  # the reason tells fork limits from real failures
             if d.get("mergedAt"):
                 t.events.append(Event(who="(github)", at=d["mergedAt"], kind="merged"))
         if d.get("closedAt") and state != "MERGED":
